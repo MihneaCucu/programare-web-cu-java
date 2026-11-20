@@ -9,7 +9,7 @@ import ro.example.lab7.repository.EventRepository;
 import java.util.List;
 
 @Component
-@Profile("demo")
+@Profile("template-demo")
 public class JdbcTemplateDemoRunner implements CommandLineRunner {
 
     private final EventRepository eventRepository;

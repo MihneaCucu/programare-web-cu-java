@@ -11,7 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 @Component
-@Profile("demo")
+@Profile("jdbc-demo")
 public class JdbcDemoRunner implements CommandLineRunner {
 
     private final DataSource dataSource;
