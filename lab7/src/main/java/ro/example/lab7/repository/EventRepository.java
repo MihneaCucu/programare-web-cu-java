@@ -1,4 +1,3 @@
-
 package ro.example.lab7.repository;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,38 +16,68 @@ public class EventRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // EXERCISE 2 - JdbcTemplate
-
-    // TODO 1: Retrieve all events from the database.
-    // Use jdbcTemplate.query() and a RowMapper.
     public List<Event> findAll() {
-        throw new UnsupportedOperationException("TODO: implement findAll");
+        String sql = "SELECT id, name, category FROM events";
+
+        return jdbcTemplate.query(sql, (rs, rowNum) ->
+                new Event(
+                        rs.getLong("id"),
+                        rs.getString("name"),
+                        rs.getString("category")
+                )
+        );
     }
 
-    // TODO 2: Find an event by ID using a parameterized query.
-    // Return Optional.empty() when the event does not exist.
+
     public Optional<Event> findById(long id) {
-        throw new UnsupportedOperationException("TODO: implement findById");
+        String sql = """
+            SELECT id, name, category
+            FROM events
+            WHERE id = ?
+            """;
+
+        List<Event> events = jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> new Event(
+                        rs.getLong("id"),
+                        rs.getString("name"),
+                        rs.getString("category")
+                ),
+                id
+        );
+
+        return events.stream().findFirst();
     }
 
-
-    // EXERCISE 3 - Database Operations
-
-    // TODO 3: Insert a new event into the database.
-    // Use INSERT ... RETURNING id to retrieve the generated ID.
     public Long save(String name, String category) {
-        throw new UnsupportedOperationException("TODO: implement save");
+        String sql = """
+            INSERT INTO events (name, category)
+            VALUES (?, ?)
+            RETURNING id
+            """;
+
+        return jdbcTemplate.queryForObject(
+                sql,
+                Long.class,
+                name,
+                category
+        );
     }
 
-    // TODO 4: Update an existing event by ID.
-    // Return the number of affected rows.
-    public int updateById(long id, String name, String category) {
-        throw new UnsupportedOperationException("TODO: implement updateById");
-    }
-
-    // TODO 5: Delete an event by ID.
-    // Return the number of affected rows.
     public int deleteById(long id) {
-        throw new UnsupportedOperationException("TODO: implement deleteById");
+        String sql = "DELETE FROM events WHERE id = ?";
+
+        return jdbcTemplate.update(sql, id);
     }
+
+    public int updateById(long id, String name, String category) {
+        String sql = """
+            UPDATE events
+            SET name = ?, category = ?
+            WHERE id = ?
+            """;
+
+        return jdbcTemplate.update(sql, name, category, id);
+    }
+
 }

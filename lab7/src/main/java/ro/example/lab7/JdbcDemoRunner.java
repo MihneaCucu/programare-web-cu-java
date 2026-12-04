@@ -6,6 +6,9 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 @Component
 @Profile("jdbc-demo")
@@ -20,23 +23,33 @@ public class JdbcDemoRunner implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
 
+        String sql = """
+            SELECT id, name, category
+            FROM events
+            WHERE id = ?
+            """;
+
         long eventId = 2L;
 
-        // EXERCISE 1 - JDBC Fundamentals
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
-        // TODO 1: Obtain a Connection from the DataSource.
-        // Use try-with-resources.
+            statement.setLong(1, eventId);
 
-        // TODO 2: Create a PreparedStatement that selects
-        // an event by its ID.
+            try (ResultSet rs = statement.executeQuery()) {
 
-        // TODO 3: Bind eventId to the SQL parameter.
+                if (rs.next()) {
+                    long id = rs.getLong("id");
+                    String name = rs.getString("name");
+                    String category = rs.getString("category");
 
-        // TODO 4: Execute the query and obtain a ResultSet.
-
-        // TODO 5: Read and display the event's
-        // id, name and category.
-
-        // TODO 6: Handle the case when no event is found.
+                    System.out.println(
+                            id + " | " + name + " | " + category
+                    );
+                } else {
+                    System.out.println("Event not found!");
+                }
+            }
+        }
     }
 }
